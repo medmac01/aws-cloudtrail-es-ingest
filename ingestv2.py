@@ -10,7 +10,7 @@ from datetime import datetime
 from elasticsearch import Elasticsearch, helpers
 
 ES_HOST = "http://localhost:9200"
-INDEX_PREFIX = "logs-aws.cloudtrail"
+INDEX_PREFIX = "cloudtrail-aws"
 
 es = Elasticsearch([ES_HOST])
 
@@ -351,7 +351,7 @@ def ingest(directory):
                 doc = transform(e, scenario)
                 ts = doc.get("@timestamp", "")[:10] if doc.get("@timestamp") else "2023.01.01"
                 idx = f"{INDEX_PREFIX}-{ts.replace('-', '.')}"
-                actions.append({"_index": idx, "_source": doc})
+                actions.append({"_index": idx, "_op_type": "create", "_source": doc})
             
             # Bulk with error details
             ok, errs = helpers.bulk(
